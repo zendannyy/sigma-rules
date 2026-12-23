@@ -1,0 +1,25 @@
+title: Linux Process Rollup Launching Shell from LSV Parent
+id: 2cd74ac9-ce38-44bd-8f7d-5e9fdb9d10e4
+status: test
+description: Detects Linux process rollup events where the parent base file name starts with
+  lsv (case-insensitive) and the image is sh, bash, curl, python or python3.
+references:
+  - >-
+    https://help.illinoisstate.edu/informationsecurity/standards/listserv-list-minimum-security-configuration-standard
+  - >-
+    https://ethiack.com/info-hub/research/listserv-pre-authentication-remote-code-execution
+logsource:
+  product: linux
+  category: process_creation
+  service: audit
+detection:
+  selection_parent:
+    ParentBaseFileName|startswith: lsv
+  selection_image:
+    Image|re: .*/(sh|bash|curl|python3?)$
+  condition: selection_parent and selection_image
+level: high
+author: zendannyy
+falsepositives:
+  - Automated updates or wrappers that invoke shell interpreters from listserv
+    processes

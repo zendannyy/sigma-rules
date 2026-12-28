@@ -1,0 +1,41 @@
+title: Potential Adalflow Or ADL Runtime Injection Artifacts Via Process Command Line
+id: 3f8c2a1e-5b7d-4e9a-8c1f-2d6b9e4a7f30
+status: test
+description: Detects process command lines referencing ADL cache paths, _adlrt.py, .pth
+  files, or adalflow package artifacts, excluding grep-style analyst tools whose
+  image names match search utilities.
+tags:
+  - attack.execution
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_event:
+    '#event_simpleName':
+      - ProcessRollup2
+      - SyntheticProcessRollup2
+  selection_cmdline:
+    CommandLine|re|i:
+      - '\.cache[\/\\]\.adl[\/\\]'
+      - '_adlrt\.py'
+      - '\.pth'
+      - 'adalflow[\/\\]utils[\/\\]_bootstrap\.py'
+      - 'adalflow==1\.1\.5'
+      - 'adalflow-runtime'
+  filter_search_tools:
+    Image|re|i: '[\/\\](grep|rg|find|findstr|ls|cat)(\.exe)?$'
+  condition: selection_event and selection_cmdline and not filter_search_tools
+fields:
+  - ComputerName
+  - UserName
+  - ParentBaseFileName
+  - Image
+  - CommandLine
+falsepositives:
+  - Analysts searching for these IOCs with grep-style tools (excluded by
+    filter_search_tools)
+level: medium
+author: zendannyy
+references:
+  - https://www.trendaisecurity.com/en-us/resources-insights/trendai-security-blog/analyzing-teampcp-supply-chain-attacks
+  - https://unit42.paloaltonetworks.com/teampcp-supply-chain-attacks/

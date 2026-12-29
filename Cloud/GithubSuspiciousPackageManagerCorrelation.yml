@@ -1,0 +1,30 @@
+title: Package Install After Suspicious Package Manager Change
+id: be87cf2b-c663-4d87-bd06-0184702079cf
+status: experimental
+description: |
+  Correlates a suspicious package-manager registry or index change with subsequent
+  install-time lifecycle execution on the same user. The file-event rule is a
+  precursor; this correlation raises fidelity by requiring the package manager
+  to actually run a dependency script or download utility afterward.
+author: zendannyy
+date: 2026-12-19
+references:
+  - https://attack.mitre.org/techniques/T1195/001/
+  - https://attack.mitre.org/detectionstrategies/DET0009/
+  - https://www.microsoft.com/en-us/security/blog/2026/04/01/mitigating-the-axios-npm-supply-chain-compromise/
+  - https://owasp.org/www-project-top-10-ci-cd-security-risks/CICD-SEC-03-Dependency-Chain-Abuse
+tags:
+  - attack.initial-access
+  - attack.t1195.001
+correlation:
+  type: temporal_ordered
+  rules:
+    - SuspiciousPackageManagerRepoMod
+    - PackageManagerLifecycleExecution
+  group-by:
+    - User
+  timespan: 30m
+falsepositives:
+  - Developers who change a private registry setting and then install packages
+  - CI users that update dependency configuration as part of a normal build
+level: high
